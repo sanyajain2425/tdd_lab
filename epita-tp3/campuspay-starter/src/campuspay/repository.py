@@ -21,8 +21,9 @@ class WalletRepository:
         Raises:
             DuplicateAccountError: If student_id already exists.
         """
-        # TODO [Student C - Cycle 2]: Implement add_wallet!
-        raise NotImplementedError("Student C: implement add_wallet in Cycle 2!")
+        if wallet.student_id in self._wallets:
+            raise DuplicateAccountError(f"Wallet already exists for {wallet.student_id}")
+        self._wallets[wallet.student_id] = wallet
 
     def get_wallet(self, student_id: str) -> Wallet:
         """Retrieves a wallet by student_id.
@@ -30,8 +31,10 @@ class WalletRepository:
         Raises:
             AccountNotFoundError: If student_id is not registered.
         """
-        # TODO [Student C - Cycle 2]: Implement get_wallet!
-        raise NotImplementedError("Student C: implement get_wallet in Cycle 2!")
+        try:
+            return self._wallets[student_id]
+        except KeyError:
+            raise AccountNotFoundError(f"No wallet found for {student_id}") from None
 
     def clear(self) -> None:
         """Removes all wallets (useful for test teardown)."""
@@ -57,5 +60,15 @@ class WalletRepository:
             to_id: Receiver student ID.
             amount_cents: Amount to transfer in euro cents.
         """
-        # TODO [Student C - Cycle 2]: Implement atomic transfer!
-        raise NotImplementedError("Student C: implement transfer in Cycle 2!")
+        if amount_cents <= 0:
+            raise ValueError("Transfer amount must be positive")
+        if from_id == to_id:
+            raise ValueError("Cannot transfer to the same account")
+
+        sender = self.get_wallet(from_id)
+        receiver = self.get_wallet(to_id)
+        if sender.balance_cents < amount_cents:
+            raise InsufficientFundsError(f"Insufficient funds for {from_id}")
+
+        sender.balance_cents -= amount_cents
+        receiver.balance_cents += amount_cents
